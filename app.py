@@ -107,7 +107,6 @@ def init_db():
         )
     """)
 
-    # Create the teacher account only if it does not already exist.
     teacher_username = os.environ.get("TEACHER_USERNAME", "teacher")
     teacher_password = os.environ.get("TEACHER_PASSWORD", "Teacher@123")
 
@@ -140,374 +139,332 @@ BASE_TEMPLATE = """
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{{ title or "Division Academy | Grade 4" }}</title>
 
-    <title>{{ title or "Division Academy | Grade 4" }}</title>
+<style>
+:root {
+    --primary: #4f46e5;
+    --primary-dark: #3730a3;
+    --secondary: #0f766e;
+    --background: #f5f7ff;
+    --text: #172033;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --white: #ffffff;
+    --success: #15803d;
+    --danger: #dc2626;
+}
 
-    <style>
-        :root {
-            --primary: #4f46e5;
-            --primary-dark: #3730a3;
-            --secondary: #0f766e;
-            --background: #f5f7ff;
-            --text: #172033;
-            --muted: #64748b;
-            --border: #e2e8f0;
-            --white: #ffffff;
-            --success: #15803d;
-            --danger: #dc2626;
-        }
+* { box-sizing: border-box; }
 
-        * {
-            box-sizing: border-box;
-        }
+body {
+    margin: 0;
+    min-height: 100vh;
+    background:
+        radial-gradient(circle at top left, #e0e7ff, transparent 35%),
+        var(--background);
+    color: var(--text);
+    font-family: Inter, Arial, sans-serif;
+}
 
-        body {
-            margin: 0;
-            min-height: 100vh;
-            background:
-                radial-gradient(circle at top left, #e0e7ff, transparent 35%),
-                var(--background);
-            color: var(--text);
-            font-family: Inter, Arial, sans-serif;
-        }
+.topbar {
+    background: rgba(255,255,255,0.95);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 5%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
 
-        .topbar {
-            background: rgba(255,255,255,0.92);
-            border-bottom: 1px solid var(--border);
-            padding: 16px 5%;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 12px;
-            flex-wrap: wrap;
-        }
+.brand {
+    font-size: 19px;
+    font-weight: 800;
+    color: var(--primary);
+    text-decoration: none;
+}
 
-        .brand {
-            font-size: 19px;
-            font-weight: 800;
-            color: var(--primary);
-            text-decoration: none;
-        }
+.top-link {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 600;
+}
 
-        .top-link {
-            color: var(--muted);
-            text-decoration: none;
-            font-size: 14px;
-            font-weight: 600;
-        }
+.main {
+    width: min(920px, 94%);
+    margin: 35px auto;
+}
 
-        .main {
-            width: min(920px, 94%);
-            margin: 35px auto;
-        }
+.card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 28px;
+    box-shadow: 0 12px 35px rgba(30,41,59,0.06);
+    margin-bottom: 22px;
+}
 
-        .card {
-            background: var(--white);
-            border: 1px solid var(--border);
-            border-radius: 20px;
-            padding: 28px;
-            box-shadow: 0 12px 35px rgba(30, 41, 59, 0.06);
-            margin-bottom: 22px;
-        }
+.hero {
+    background: linear-gradient(135deg,#4338ca,#6366f1);
+    color: white;
+    border-radius: 22px;
+    padding: 30px;
+    margin-bottom: 22px;
+    box-shadow: 0 14px 30px rgba(79,70,229,0.18);
+}
 
-        .hero {
-            background: linear-gradient(135deg, #4338ca, #6366f1);
-            color: white;
-            border-radius: 22px;
-            padding: 30px;
-            margin-bottom: 22px;
-            box-shadow: 0 14px 30px rgba(79, 70, 229, 0.18);
-        }
+.hero h1 {
+    color: white;
+    margin: 0 0 10px;
+    font-size: clamp(26px,5vw,38px);
+}
 
-        .hero h1 {
-            color: white;
-            margin: 0 0 10px;
-            font-size: clamp(26px, 5vw, 38px);
-        }
+.hero p {
+    color: #e0e7ff;
+    line-height: 1.6;
+    margin: 0;
+}
 
-        .hero p {
-            color: #e0e7ff;
-            line-height: 1.6;
-            margin: 0;
-        }
+h1,h2,h3 { margin-top: 0; }
 
-        h1, h2, h3 {
-            margin-top: 0;
-        }
+h2 { font-size: 23px; }
 
-        h2 {
-            font-size: 23px;
-        }
+.muted {
+    color: var(--muted);
+    line-height: 1.6;
+}
 
-        .muted {
-            color: var(--muted);
-            line-height: 1.6;
-        }
+label.field-label {
+    display: block;
+    margin: 17px 0 7px;
+    font-weight: 700;
+    font-size: 14px;
+}
 
-        label.field-label {
-            display: block;
-            margin: 17px 0 7px;
-            font-weight: 700;
-            font-size: 14px;
-        }
+input[type="text"],
+input[type="password"] {
+    width: 100%;
+    padding: 14px;
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    font-size: 16px;
+    outline: none;
+    background: #fbfdff;
+}
 
-        input[type="text"],
-        input[type="password"] {
-            width: 100%;
-            padding: 14px;
-            border: 1px solid var(--border);
-            border-radius: 11px;
-            font-size: 16px;
-            outline: none;
-            background: #fbfdff;
-        }
+input:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px #c7d2fe;
+}
 
-        input:focus {
-            border-color: var(--primary);
-            box-shadow: 0 0 0 3px #c7d2fe;
-        }
+.btn {
+    display: inline-block;
+    padding: 13px 19px;
+    border: none;
+    border-radius: 11px;
+    background: var(--primary);
+    color: white;
+    font-size: 15px;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+    text-align: center;
+    transition: 0.2s;
+}
 
-        .btn {
-            display: inline-block;
-            padding: 13px 19px;
-            border: none;
-            border-radius: 11px;
-            background: var(--primary);
-            color: white;
-            font-size: 15px;
-            font-weight: 700;
-            text-decoration: none;
-            cursor: pointer;
-            text-align: center;
-            transition: 0.2s;
-        }
+.btn:hover {
+    background: var(--primary-dark);
+    transform: translateY(-1px);
+}
 
-        .btn:hover {
-            background: var(--primary-dark);
-            transform: translateY(-1px);
-        }
+.btn-full {
+    width: 100%;
+    margin-top: 20px;
+}
 
-        .btn-full {
-            width: 100%;
-            margin-top: 20px;
-        }
+.btn-secondary {
+    background: #e0e7ff;
+    color: #3730a3;
+}
 
-        .btn-secondary {
-            background: #e0e7ff;
-            color: #3730a3;
-        }
+.btn-green { background: var(--secondary); }
 
-        .btn-secondary:hover {
-            background: #c7d2fe;
-        }
+.question-card {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 21px;
+    margin: 17px 0;
+    box-shadow: 0 5px 16px rgba(15,23,42,0.035);
+}
 
-        .btn-green {
-            background: var(--secondary);
-        }
+.question-number {
+    display: inline-block;
+    background: #eef2ff;
+    color: var(--primary);
+    font-size: 12px;
+    font-weight: 800;
+    padding: 6px 10px;
+    border-radius: 30px;
+    margin-bottom: 12px;
+}
 
-        .btn-green:hover {
-            background: #115e59;
-        }
+.question-text {
+    font-size: 18px;
+    font-weight: 750;
+    line-height: 1.5;
+    margin-bottom: 16px;
+}
 
-        .question-card {
-            background: white;
-            border: 1px solid var(--border);
-            border-radius: 16px;
-            padding: 21px;
-            margin: 17px 0;
-            box-shadow: 0 5px 16px rgba(15, 23, 42, 0.035);
-        }
+.option {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 12px;
+    margin: 9px 0;
+    cursor: pointer;
+}
 
-        .question-number {
-            display: inline-block;
-            background: #eef2ff;
-            color: var(--primary);
-            font-size: 12px;
-            font-weight: 800;
-            padding: 6px 10px;
-            border-radius: 30px;
-            margin-bottom: 12px;
-        }
+.option:hover {
+    background: #f5f3ff;
+    border-color: #a5b4fc;
+}
 
-        .question-text {
-            font-size: 18px;
-            font-weight: 750;
-            line-height: 1.5;
-            margin-bottom: 16px;
-        }
+.option input {
+    width: 17px;
+    height: 17px;
+    accent-color: var(--primary);
+    flex-shrink: 0;
+}
 
-        .option {
-            display: flex;
-            align-items: center;
-            gap: 11px;
-            border: 1px solid var(--border);
-            border-radius: 11px;
-            padding: 12px;
-            margin: 9px 0;
-            cursor: pointer;
-            transition: 0.15s;
-        }
+.progress-wrap {
+    background: #e2e8f0;
+    height: 9px;
+    border-radius: 20px;
+    overflow: hidden;
+    margin-top: 12px;
+}
 
-        .option:hover {
-            background: #f5f3ff;
-            border-color: #a5b4fc;
-        }
+.progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg,#4f46e5,#818cf8);
+    width: 100%;
+}
 
-        .option input {
-            width: 17px;
-            height: 17px;
-            accent-color: var(--primary);
-            flex-shrink: 0;
-        }
+.flash {
+    padding: 13px 16px;
+    border-radius: 11px;
+    margin-bottom: 15px;
+    background: #fff7ed;
+    color: #9a3412;
+    border: 1px solid #fed7aa;
+}
 
-        .progress-wrap {
-            background: #e2e8f0;
-            height: 9px;
-            border-radius: 20px;
-            overflow: hidden;
-            margin-top: 12px;
-        }
+.score {
+    font-size: 54px;
+    font-weight: 900;
+    color: var(--primary);
+    margin: 12px 0;
+}
 
-        .progress-bar {
-            height: 100%;
-            background: linear-gradient(90deg, #4f46e5, #818cf8);
-            width: 100%;
-        }
+.success-text {
+    color: var(--success);
+    font-weight: 700;
+}
 
-        .flash {
-            padding: 13px 16px;
-            border-radius: 11px;
-            margin-bottom: 15px;
-            background: #fff7ed;
-            color: #9a3412;
-            border: 1px solid #fed7aa;
-        }
+.stat-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit,minmax(150px,1fr));
+    gap: 13px;
+}
 
-        .score {
-            font-size: 54px;
-            font-weight: 900;
-            color: var(--primary);
-            margin: 12px 0;
-        }
+.stat {
+    background: #f8fafc;
+    padding: 18px;
+    border-radius: 14px;
+    border: 1px solid var(--border);
+}
 
-        .success-text {
-            color: var(--success);
-            font-weight: 700;
-        }
+.stat strong {
+    display: block;
+    font-size: 25px;
+    margin-top: 6px;
+    color: var(--primary);
+}
 
-        .stat-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-            gap: 13px;
-        }
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 15px;
+    min-width: 550px;
+}
 
-        .stat {
-            background: #f8fafc;
-            padding: 18px;
-            border-radius: 14px;
-            border: 1px solid var(--border);
-        }
+th,td {
+    text-align: left;
+    padding: 13px;
+    border-bottom: 1px solid var(--border);
+    font-size: 14px;
+}
 
-        .stat strong {
-            display: block;
-            font-size: 25px;
-            margin-top: 6px;
-            color: var(--primary);
-        }
+th {
+    background: #eef2ff;
+    color: #3730a3;
+}
 
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-top: 15px;
-            min-width: 550px;
-        }
+.table-wrap { overflow-x: auto; }
 
-        th, td {
-            text-align: left;
-            padding: 13px;
-            border-bottom: 1px solid var(--border);
-            font-size: 14px;
-        }
+.footer {
+    text-align: center;
+    color: var(--muted);
+    padding: 25px 10px;
+    font-size: 13px;
+}
 
-        th {
-            background: #eef2ff;
-            color: #3730a3;
-        }
-
-        .table-wrap {
-            overflow-x: auto;
-        }
-
-        .footer {
-            text-align: center;
-            color: var(--muted);
-            padding: 25px 10px;
-            font-size: 13px;
-        }
-
-        @media(max-width: 600px) {
-            .main {
-                margin: 18px auto;
-                width: 94%;
-            }
-
-            .card {
-                padding: 19px;
-                border-radius: 16px;
-            }
-
-            .hero {
-                padding: 23px;
-            }
-
-            .question-card {
-                padding: 16px;
-            }
-
-            .question-text {
-                font-size: 16px;
-            }
-
-            .btn {
-                width: 100%;
-                margin: 5px 0;
-            }
-        }
-    </style>
+@media(max-width:600px) {
+    .main { margin: 18px auto; width: 94%; }
+    .card { padding: 19px; border-radius: 16px; }
+    .hero { padding: 23px; }
+    .question-card { padding: 16px; }
+    .question-text { font-size: 16px; }
+    .btn { width: 100%; margin: 5px 0; }
+}
+</style>
 </head>
 
 <body>
+<header class="topbar">
+    <a class="brand" href="/">✦ Division Academy</a>
 
-    <header class="topbar">
-        <a class="brand" href="/">✦ Division Academy</a>
+    {% if session.get("user_id") %}
+        <span class="top-link">
+            {{ session.get("username") }}
+            &nbsp; · &nbsp;
+            <a class="top-link" href="{{ url_for('logout') }}">Logout</a>
+        </span>
+    {% else %}
+        <a class="top-link" href="{{ url_for('login') }}">Teacher Login</a>
+    {% endif %}
+</header>
 
-        {% if session.get("user_id") %}
-            <span class="top-link">
-                {{ session.get("username") }}
-                &nbsp; · &nbsp;
-                <a class="top-link" href="{{ url_for('logout') }}">Logout</a>
-            </span>
-        {% else %}
-            <a class="top-link" href="{{ url_for('login') }}">Teacher Login</a>
-        {% endif %}
-    </header>
+<main class="main">
+    {% with messages = get_flashed_messages() %}
+        {% for message in messages %}
+            <div class="flash">{{ message }}</div>
+        {% endfor %}
+    {% endwith %}
 
-    <main class="main">
-        {% with messages = get_flashed_messages() %}
-            {% for message in messages %}
-                <div class="flash">{{ message }}</div>
-            {% endfor %}
-        {% endwith %}
+    {{ content|safe }}
+</main>
 
-        {{ content|safe }}
-    </main>
-
-    <footer class="footer">
-        Grade 4 Division Homework · Learn, Practise, Improve
-    </footer>
-
+<footer class="footer">
+    Grade 4 Division Homework · Learn, Practise, Improve
+</footer>
 </body>
 </html>
 """
@@ -515,7 +472,6 @@ BASE_TEMPLATE = """
 
 def render_page(template, title="Division Academy", **context):
     inner_html = render_template_string(template, **context)
-
     return render_template_string(
         BASE_TEMPLATE,
         content=inner_html,
@@ -526,16 +482,6 @@ def render_page(template, title="Division Academy", **context):
 # ==================================================
 # ACCESS CONTROL
 # ==================================================
-
-def login_required(function):
-    @wraps(function)
-    def wrapper(*args, **kwargs):
-        if not session.get("user_id"):
-            flash("Please create a student account or login.")
-            return redirect(url_for("register"))
-        return function(*args, **kwargs)
-    return wrapper
-
 
 def student_required(function):
     @wraps(function)
@@ -582,7 +528,6 @@ def home():
 
 # ==================================================
 # STUDENT REGISTRATION
-# CREATE ACCOUNT AND OPEN QUESTIONS AUTOMATICALLY
 # ==================================================
 
 @app.route("/register", methods=["GET", "POST"])
@@ -596,12 +541,11 @@ def register():
         password = request.form.get("password", "")
         confirm_password = request.form.get("confirm_password", "")
 
-        if len(username) < 3 or len(username) > 30:
-            flash("Username must be between 3 and 30 characters.")
-            return redirect(url_for("register"))
-
-        if not username.replace("_", "").isalnum():
-            flash("Username can contain only letters, numbers and underscores.")
+        # USERNAME VALIDATION:
+        # Any characters are allowed.
+        # Only length is checked.
+        if len(username) < 1 or len(username) > 50:
+            flash("Username must contain between 1 and 50 characters.")
             return redirect(url_for("register"))
 
         if len(password) < 6:
@@ -625,7 +569,7 @@ def register():
 
             conn.commit()
 
-            # Automatically log in the newly registered student.
+            # Automatically log in the student.
             session.clear()
             session["user_id"] = cursor.lastrowid
             session["username"] = username
@@ -655,8 +599,8 @@ def register():
         <form method="POST">
             <label class="field-label">Student Username</label>
             <input type="text" name="username"
-                   minlength="3" maxlength="30"
-                   placeholder="Choose a username"
+                   minlength="1" maxlength="50"
+                   placeholder="Enter any username"
                    autocomplete="username" required>
 
             <label class="field-label">Create Password</label>
@@ -675,7 +619,7 @@ def register():
             </button>
         </form>
 
-        <p class="muted" style="text-align:center; margin-top:20px;">
+        <p class="muted" style="text-align:center;margin-top:20px;">
             Already have an account?
             <a href="{{ url_for('login') }}">Student / Teacher Login</a>
         </p>
@@ -697,12 +641,10 @@ def login():
         password = request.form.get("password", "")
 
         conn = get_db()
-
         user = conn.execute(
             "SELECT * FROM users WHERE username = ?",
             (username,)
         ).fetchone()
-
         conn.close()
 
         if user and check_password_hash(user["password"], password):
@@ -739,7 +681,7 @@ def login():
             <button class="btn btn-full" type="submit">Login →</button>
         </form>
 
-        <p class="muted" style="text-align:center; margin-top:20px;">
+        <p class="muted" style="text-align:center;margin-top:20px;">
             New student?
             <a href="{{ url_for('register') }}">Create an account</a>
         </p>
@@ -767,13 +709,12 @@ def homework():
             <div class="progress-bar"></div>
         </div>
 
-        <p style="margin-top:12px; font-weight:700;">
+        <p style="margin-top:12px;font-weight:700;">
             20 Questions · 20 Marks · No Timer
         </p>
     </section>
 
     <form method="POST" action="{{ url_for('submit_homework') }}">
-
         {% for q in questions %}
             {% set question_index = loop.index0 %}
 
@@ -782,18 +723,14 @@ def homework():
                     QUESTION {{ loop.index }} OF 20
                 </span>
 
-                <div class="question-text">
-                    {{ q.question }}
-                </div>
+                <div class="question-text">{{ q.question }}</div>
 
                 {% for option in q.options %}
                     <label class="option">
-                        <input
-                            type="radio"
-                            name="q{{ question_index }}"
-                            value="{{ option }}"
-                            required
-                        >
+                        <input type="radio"
+                               name="q{{ question_index }}"
+                               value="{{ option }}"
+                               required>
                         <span>{{ option }}</span>
                     </label>
                 {% endfor %}
@@ -802,14 +739,11 @@ def homework():
 
         <section class="card">
             <h2>Ready to submit? 🎯</h2>
-            <p class="muted">
-                Check your answers before submitting your homework.
-            </p>
+            <p class="muted">Check your answers before submitting.</p>
             <button class="btn btn-green btn-full" type="submit">
                 Submit My Homework ✓
             </button>
         </section>
-
     </form>
     """
 
@@ -876,7 +810,6 @@ def submit_homework():
     ))
 
     result_id = cursor.lastrowid
-
     conn.commit()
     conn.close()
 
@@ -917,11 +850,7 @@ def result(result_id):
 
     <section class="card" style="text-align:center;">
         <p class="muted">YOUR SCORE</p>
-
-        <div class="score">
-            {{ result.score }} / {{ result.total }}
-        </div>
-
+        <div class="score">{{ result.score }} / {{ result.total }}</div>
         <h2>{{ result.percentage }}%</h2>
 
         {% if result.score >= 18 %}
@@ -941,22 +870,15 @@ def result(result_id):
         <h2>Answer Review</h2>
 
         {% for answer in answers %}
-            <div style="padding:13px 0; border-bottom:1px solid #e2e8f0;">
+            <div style="padding:13px 0;border-bottom:1px solid #e2e8f0;">
                 <strong>Q{{ loop.index }}. {{ answer.question }}</strong>
-
-                <p style="margin-bottom:4px;">
-                    Your answer: {{ answer.selected }}
-                </p>
+                <p>Your answer: {{ answer.selected }}</p>
 
                 {% if answer.correct %}
                     <span class="success-text">✓ Correct</span>
                 {% else %}
-                    <span style="color:#dc2626; font-weight:700;">
-                        ✗ Incorrect
-                    </span>
-                    <p class="muted">
-                        Correct answer: {{ answer.correct_answer }}
-                    </p>
+                    <span style="color:#dc2626;font-weight:700;">✗ Incorrect</span>
+                    <p class="muted">Correct answer: {{ answer.correct_answer }}</p>
                 {% endif %}
             </div>
         {% endfor %}
@@ -1016,9 +938,7 @@ def history():
                     <td>{{ r.percentage }}%</td>
                 </tr>
                 {% else %}
-                <tr>
-                    <td colspan="3">No homework submitted yet.</td>
-                </tr>
+                <tr><td colspan="3">No homework submitted yet.</td></tr>
                 {% endfor %}
             </table>
         </div>
@@ -1029,11 +949,7 @@ def history():
     </a>
     """
 
-    return render_page(
-        template,
-        title="My History",
-        results=results
-    )
+    return render_page(template, title="My History", results=results)
 
 
 # ==================================================
@@ -1067,6 +983,7 @@ def teacher_dashboard():
     """).fetchall()
 
     total_attempts = len(results)
+
     average_score = (
         round(sum(r["score"] for r in results) / total_attempts, 2)
         if total_attempts else 0
