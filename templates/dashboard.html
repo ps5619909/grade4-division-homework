@@ -1,156 +1,90 @@
 
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Grade 4 Division - Teacher Dashboard</title>
-
-    <style>
-        * {
-            box-sizing: border-box;
-        }
-
-        body {
-            font-family: Arial, sans-serif;
-            background: #f1f5f9;
-            margin: 0;
-            padding: 20px;
-            color: #1e293b;
-        }
-
-        .container {
-            max-width: 1000px;
-            margin: auto;
-        }
-
-        header {
-            background: #2563eb;
-            color: white;
-            padding: 25px;
-            border-radius: 12px;
-            margin-bottom: 20px;
-        }
-
-        h1 {
-            margin: 0 0 8px;
-        }
-
-        .card {
-            background: white;
-            padding: 20px;
-            border-radius: 12px;
-            margin-bottom: 20px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
-        }
-
-        input, button {
-            padding: 12px;
-            border-radius: 7px;
-            border: 1px solid #cbd5e1;
-            margin: 5px 0;
-            font-size: 15px;
-        }
-
-        input {
-            width: 100%;
-        }
-
-        button {
-            background: #2563eb;
-            color: white;
-            border: none;
-            cursor: pointer;
-        }
-
-        button:hover {
-            background: #1d4ed8;
-        }
-
-        .logout {
-            background: #dc2626;
-            color: white;
-            text-decoration: none;
-            padding: 10px 16px;
-            border-radius: 7px;
-            display: inline-block;
-            margin-top: 15px;
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-        }
-
-        th, td {
-            border-bottom: 1px solid #e2e8f0;
-            padding: 12px;
-            text-align: left;
-        }
-
-        th {
-            background: #eff6ff;
-        }
-
-        .message {
-            padding: 10px;
-            background: #eff6ff;
-            border-radius: 7px;
-            margin-bottom: 15px;
-        }
-
-        @media(max-width: 600px) {
-            body {
-                padding: 10px;
-            }
-
-            table {
-                font-size: 13px;
-            }
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Grade 4 Division Homework</title>
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #f1f5f9;
+    padding: 20px;
+}
+.container {
+    max-width: 850px;
+    margin: auto;
+}
+header {
+    background: #2563eb;
+    color: white;
+    padding: 22px;
+    border-radius: 12px;
+}
+.question {
+    background: white;
+    padding: 18px;
+    margin: 15px 0;
+    border-radius: 10px;
+    box-shadow: 0 2px 6px #ddd;
+}
+.option {
+    display: block;
+    padding: 12px;
+    margin: 8px 0;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    cursor: pointer;
+}
+.option:hover {
+    background: #eff6ff;
+}
+input[type="radio"] {
+    margin-right: 10px;
+}
+button {
+    background: #2563eb;
+    color: white;
+    padding: 13px 25px;
+    border: none;
+    border-radius: 7px;
+    cursor: pointer;
+    font-size: 16px;
+}
+</style>
 </head>
-
 <body>
 <div class="container">
 
-    <header>
-        <h1>📚 Grade 4 Division</h1>
-        <p>Teacher Dashboard</p>
-        <a href="{{ url_for('logout') }}" class="logout">Logout</a>
-    </header>
+<header>
+    <h1>📚 Grade 4 Division Homework</h1>
+    <p>Select the correct answer for every question.</p>
+</header>
 
-    {% with messages = get_flashed_messages(with_categories=true) %}
-        {% for category, message in messages %}
-            <div class="message">{{ message }}</div>
-        {% endfor %}
-    {% endwith %}
+<form method="POST" action="{{ url_for('submit_homework') }}">
 
-    <div class="card">
-        <h2>Welcome, Teacher!</h2>
-        <p>Manage Grade 4 division homework from here.</p>
-    </div>
+{% for q in questions %}
+<div class="question">
+    <h3>{{ loop.index }}. {{ q.question }}</h3>
 
-    <div class="card">
-        <h2>Homework Questions</h2>
+    {% for option in q.options %}
+    <label class="option">
+        <input type="radio"
+               name="q{{ loop.index0 }}"
+               value="{{ option }}"
+               required>
+        {{ ["A", "B", "C", "D"][loop.index0] }}.
+        {{ option }}
+    </label>
+    {% endfor %}
+</div>
+{% endfor %}
 
-        {% if questions %}
-            <ol>
-                {% for question in questions %}
-                    <li>
-                        {% if question is mapping %}
-                            {{ question.get('question', question) }}
-                        {% else %}
-                            {{ question }}
-                        {% endif %}
-                    </li>
-                {% endfor %}
-            </ol>
-        {% else %}
-            <p>No homework questions available.</p>
-        {% endif %}
-    </div>
+<button type="submit">Submit Homework</button>
 
+</form>
 </div>
 </body>
 </html>
+
